@@ -1,5 +1,8 @@
 # 云雾酒馆 AI Chat & RPG
 
+> **NO CLAUDE · MITNC-1.0** — [许可证 / License](LICENSE)
+> 本项目原创内容采用 MIT + NO CLAUDE 许可；按许可证定义排除 Anthropic 及其关联主体和系统。普通独立用户仍可按许可使用。
+
 一款可以本地部署和游玩的 AI 聊天与文字冒险游戏应用。
 
 ## 📖 项目简介
@@ -236,4 +239,6 @@ ai_chat/
 
 ## 📄 许可证
 
-MIT License
+[MIT + NO CLAUDE (MITNC-1.0)](LICENSE)
+
+本次许可变更仅适用于本项目版权人有权许可的原创内容。此前版本已授出的 MIT 或 GPLv2 权利不受影响；第三方代码、依赖及资源仍遵循其原有许可。历史 GPLv2 文件可在[此前提交](https://github.com/MY-moss/yuwu_chat/blob/d8eaa1f6675b18fa420e2c746ff0f864fefa8460/LICENSE)查阅。
