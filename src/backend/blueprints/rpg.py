@@ -575,6 +575,7 @@ def rpg_act():
             sections[k] = v
     state_str = sections.get("状态", "")
 
+    actual_cost = 0
     if not personal:
         actual_cost = calc_token_cost(tokens, credits_per_1k)
         refund = max_cost - actual_cost

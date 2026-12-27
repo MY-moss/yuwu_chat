@@ -172,6 +172,8 @@ def chat():
     if not personal and not deduct_credits(current_user, max_cost):
         return jsonify({"error": f"积分不足（需要 {max_cost} 积分）"}), 402
 
+    reservation_pending = bool(max_cost and not personal)
+
     # [AUDIT-E10] 用户消息在 line 188 附加到 body["messages"]，但 histories[-19:] 在 line 189，导致当前消息先于历史
     try:
         api_key, api_url = get_effective_api(model)
@@ -228,6 +230,7 @@ def chat():
                 )
             current_user.total_tokens = (current_user.total_tokens or 0) + total_tokens
             db.session.commit()
+            reservation_pending = False
 
         log_usage(current_user.id, current_user.username, model, total_tokens, actual_cost, "chat")
 
@@ -236,7 +239,8 @@ def chat():
             histories[history_key].append({"role": "assistant", "content": reply})
             history_length = len(histories[history_key])
             if history_length > _MAX_HISTORY_MSGS:
-                histories[history_key] = histories[history_key][:-_MAX_HISTORY_MSGS]
+                histories[history_key] = histories[history_key][-_MAX_HISTORY_MSGS:]
+                history_length = len(histories[history_key])
             if len(histories) > _MAX_HISTORIES:
                 oldest_keys = sorted(histories.keys())[:len(histories)-_MAX_HISTORIES]
                 for k in oldest_keys:
@@ -258,6 +262,14 @@ def chat():
     except Exception as e:
         logger.error(sanitize_log(f"chat failed: {e}"))
         return jsonify({"reply": f"（{agent['name']}擦了擦额头的汗）抱歉，刚才出了点问题……请稍后重试"}), 500
+    finally:
+        if reservation_pending:
+            db.session.rollback()
+            db.session.execute(
+                db.text("UPDATE user SET credits = credits + :amount WHERE id = :uid"),
+                {"amount": max_cost, "uid": current_user.id},
+            )
+            db.session.commit()
 
 
 @chat_bp.route("/api/history/<agent_id>", methods=["DELETE"])

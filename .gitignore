@@ -57,3 +57,9 @@ world_submissions.json
 agents.json
 feedback.json
 CHANGELOG.json
+
+# Local and generated release trees
+/release/
+*.exe.bak
+/dist/
+/build/

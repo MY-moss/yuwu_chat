@@ -5,6 +5,7 @@ import os
 import sys
 from datetime import timedelta
 from sqlalchemy.pool import QueuePool
+from dotenv import load_dotenv
 
 
 def get_base_path():
@@ -15,11 +16,14 @@ def get_base_path():
 
 
 BASE_PATH = get_base_path()
+load_dotenv(os.path.join(BASE_PATH, ".env"))
+# Allow an independent writable profile; keep existing installations at their old path.
+DATA_PATH = os.path.abspath(os.getenv("TAVERN_DATA_DIR") or BASE_PATH)
 
 
 class Config:
     """Flask 配置对象，通过 app.config.from_object 加载。"""
-    SQLALCHEMY_DATABASE_URI = f'sqlite:///{os.path.join(BASE_PATH, "instance", "tavern.db")}'
+    SQLALCHEMY_DATABASE_URI = f'sqlite:///{os.path.join(DATA_PATH, "instance", "tavern.db")}'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {
         'poolclass': QueuePool,
@@ -42,10 +46,10 @@ class Config:
 # ===== JSON 数据文件路径 =====
 AGENTS_FILE = os.path.join(BASE_PATH, "agents.json")
 WORLDS_FILE = os.path.join(BASE_PATH, "worldbooks.json")
-RATINGS_FILE = os.path.join(BASE_PATH, "world_ratings.json")
-SUBMISSIONS_FILE = os.path.join(BASE_PATH, "world_submissions.json")
-USAGE_LOG_FILE = os.path.join(BASE_PATH, "usage_log.json")
-SESSIONS_FILE = os.path.join(BASE_PATH, "rpg_sessions.json")
+RATINGS_FILE = os.path.join(DATA_PATH, "world_ratings.json")
+SUBMISSIONS_FILE = os.path.join(DATA_PATH, "world_submissions.json")
+USAGE_LOG_FILE = os.path.join(DATA_PATH, "usage_log.json")
+SESSIONS_FILE = os.path.join(DATA_PATH, "rpg_sessions.json")
 RPG_FORMAT_FILE = os.path.join(BASE_PATH, "rpg_format.txt")
 VERSION_FILE = os.path.join(BASE_PATH, "version.json")
 CHANGELOG_FILE = os.path.join(BASE_PATH, "CHANGELOG.json")

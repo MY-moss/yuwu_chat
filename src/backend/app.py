@@ -10,9 +10,8 @@ from datetime import datetime
 from flask import Flask, render_template, request, jsonify, session
 from logging.handlers import RotatingFileHandler
 from flask_login import LoginManager
-from dotenv import load_dotenv
 
-from config import (Config, BASE_PATH, WORLDS_FILE, AGENTS_FILE, RATINGS_FILE,
+from config import (Config, BASE_PATH, DATA_PATH, WORLDS_FILE, AGENTS_FILE, RATINGS_FILE,
                     SUBMISSIONS_FILE, USAGE_LOG_FILE, _ADMIN_CREDITS)
 from models import (db, User, ModelConfig, UserModelConfig, ApiConfig,
                     Agent, WorldBook, WorldRating, WorldSubmission, UsageLog)
@@ -23,7 +22,6 @@ from utils.json_io import (load_sessions, load_version, load_changelog,
                            VERSION, CHANGELOG, _cached_json_load)
 from utils.ai_service import load_agents, get_effective_api
 
-load_dotenv(os.path.join(BASE_PATH, '.env'))
 
 logger = logging.getLogger(__name__)
 
@@ -380,12 +378,13 @@ def init_db():
     safe_commit()
     api_key_exists = db.session.execute(db.text('SELECT COUNT(*) FROM api_config WHERE key_name = "API_KEY"')).scalar()
     if not api_key_exists:
-        db.session.add(ApiConfig(key_name='API_KEY', value=encrypt_value(os.getenv('AI_API_KEY', '')), priority=10))
+        db.session.add(ApiConfig(key_name='API_KEY', value=encrypt_value(os.getenv('AI_API_KEY', '')) or '', priority=10))
         db.session.add(ApiConfig(key_name='API_URL', value=os.getenv('AI_API_URL', ''), priority=5))
         safe_commit()
 
 
 def create_app():
+    os.makedirs(os.path.join(DATA_PATH, "instance"), mode=0o700, exist_ok=True)
     app = Flask(__name__,
                 static_folder=os.path.join(BASE_PATH, 'static'),
                 template_folder=os.path.join(BASE_PATH, 'templates'))
@@ -394,7 +393,7 @@ def create_app():
     # ===== Secret key 处理（保持与原逻辑一致）=====
     _secret_key = os.getenv("SECRET_KEY", "")
     if not _secret_key:  # L09: 环境变量未设置时从 .secret_key 文件加载
-        _key_file = os.path.join(BASE_PATH, '.secret_key')
+        _key_file = os.path.join(DATA_PATH, '.secret_key')
         try:
             with open(_key_file, 'r') as f:
                 app.secret_key = f.read().strip()
@@ -413,14 +412,15 @@ def create_app():
 
     # ===== 日志配置 =====
     log_level = getattr(logging, os.getenv('LOG_LEVEL', 'INFO').upper(), logging.INFO)
-    logging.basicConfig(
-        level=log_level,
-        format='%(asctime)s [%(levelname)s] %(name)s: %(message)s',
-        handlers=[
-            logging.StreamHandler(),
-            RotatingFileHandler(os.path.join(BASE_PATH, 'app.log'), maxBytes=5*1024*1024, backupCount=3, encoding='utf-8')
-        ]
-    )
+    if not logging.getLogger().handlers:
+        logging.basicConfig(
+            level=log_level,
+            format='%(asctime)s [%(levelname)s] %(name)s: %(message)s',
+            handlers=[
+                logging.StreamHandler(),
+                RotatingFileHandler(os.path.join(DATA_PATH, 'app.log'), maxBytes=5*1024*1024, backupCount=3, encoding='utf-8')
+            ]
+        )
 
     # ===== 初始化扩展 =====
     db.init_app(app)
@@ -563,8 +563,8 @@ def main():
     else:
         print(f"[AI]   未配置! 请在 .env 填写 AI_API_KEY 或管理员在面板中配置")
     host = os.getenv("HOST", "127.0.0.1")
-    print(f"[URL]  http://{host}:9000")
     port = int(os.getenv("PORT", "9000"))
+    print(f"[URL]  http://{host}:{port}")
     # M02: 优先使用 Waitress 生产服务器
     try:
         from waitress import serve

@@ -124,7 +124,7 @@ def save_sessions():
             k = {k: v for k, v in s.items()}
             hist = k.get("history", [])
             if hist:
-                k["history"] = [hist[0]] + hist[-10:]
+                k["history"] = hist[:1] + hist[1:][-10:]
             else:
                 k["history"] = hist
             keep[sid] = k
@@ -153,7 +153,7 @@ def load_sessions():
         loaded = atomic_json_load(SESSIONS_FILE)
         if loaded is None:
             return
-        sessions_data = loaded.get('sessions', loaded)
+        sessions_data = loaded.get('sessions', loaded) if isinstance(loaded, dict) else loaded
         if isinstance(sessions_data, dict):
             for sid, s in sessions_data.items():
                 rpg_sessions[sid] = s

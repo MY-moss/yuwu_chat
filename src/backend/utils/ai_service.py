@@ -101,7 +101,7 @@ def estimate_tokens(text):
 
 
 def calc_token_cost(tokens, credits_per_1k):
-    if credits_per_1k <= 0:
+    if tokens <= 0 or credits_per_1k <= 0:
         return 0
     return max(1, (tokens * credits_per_1k + 999) // 1000)
 

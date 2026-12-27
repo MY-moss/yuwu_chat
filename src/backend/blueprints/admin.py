@@ -10,7 +10,7 @@ from flask_login import login_required, current_user
 from models import (db, User, ModelConfig, UserModelConfig, ApiConfig,
                     CreditKey, UsageLog, Feedback)
 from state import histories, rpg_sessions, _histories_lock, _sessions_lock
-from utils.security import admin_required, is_safe_url, encrypt_value
+from utils.security import admin_required, is_safe_url, encrypt_value, sanitize_input
 from utils.json_io import save_sessions, check_rate_limit, load_worlds
 
 logger = logging.getLogger(__name__)
@@ -146,16 +146,19 @@ def admin_update_user(user_id):
     if not user:
         return jsonify({"error": "用户不存在"}), 404
 
-    data = request.json
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "请求体必须是 JSON 对象"}), 400
     if "username" in data:
-        new_username = sanitize_input(data["username"]).strip()
+        if not isinstance(data["username"], str):
+            return jsonify({"error": "用户名必须是字符串"}), 400
+        new_username = sanitize_input(data["username"])
         if not new_username:
             return jsonify({"error": "用户名不能为空"}), 400
         if len(new_username) < 2 or len(new_username) > 32:
             return jsonify({"error": "用户名长度必须在2-32字符之间"}), 400
         if User.query.filter(User.username == new_username, User.id != user_id).first():
             return jsonify({"error": "该用户名已被使用"}), 400
-        old_username = user.username
         user.username = new_username
         Feedback.query.filter_by(user_id=user_id).update({"username": new_username})
     if "credits" in data:
