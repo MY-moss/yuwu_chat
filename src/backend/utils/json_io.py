@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 
 def atomic_json_dump(data, file_path, **kwargs):
-    fd, tmp_path = tempfile.mkstemp(dir=os.path.dirname(file_path) or None)
+    fd, tmp_path = tempfile.mkstemp(prefix=".tavern-tmp-", dir=os.path.dirname(file_path) or None)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2, **kwargs)

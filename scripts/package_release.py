@@ -23,7 +23,9 @@ CODE = (
     "utils/json_io.py utils/security.py"
 ).split()
 FILES = ["LICENSE", "README.md", "启动.bat", "scripts/package_release.py", "scripts/test_rpg.py",
-         "scripts/build.bat", "tests/test_offline.py", "tests/test_package.py"] + [
+         "scripts/build.bat", "tests/test_offline.py", "tests/test_package.py",
+         "scripts/check_tracked_paths.py", "scripts/smoke_source_zip.py",
+         "tests/test_tracked_paths.py", "CONTRIBUTING.md"] + [
     str(BACKEND / name) for name in CODE + ASSETS
 ]
 

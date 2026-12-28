@@ -63,3 +63,14 @@ CHANGELOG.json
 *.exe.bak
 /dist/
 /build/
+
+# Private profiles, rotated logs and crash leftovers
+.env.*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db.*
+*.log.*
+*.bak
+.tavern-tmp-*
