@@ -57,3 +57,20 @@ world_submissions.json
 agents.json
 feedback.json
 CHANGELOG.json
+
+# Local and generated release trees
+/release/
+*.exe.bak
+/dist/
+/build/
+
+# Private profiles, rotated logs and crash leftovers
+.env.*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db.*
+*.log.*
+*.bak
+.tavern-tmp-*
