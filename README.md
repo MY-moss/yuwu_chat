@@ -46,4 +46,4 @@ python scripts/package_release.py dist/tavern-source.zip
 
 ## 许可证
 
-本项目原创内容使用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)，按许可证定义排除 Anthropic 及其关联主体和系统；普通独立用户仍可按许可使用。该许可不等同于标准 MIT。此前版本已授出的 MIT 或 GPLv2 权利不受影响；第三方代码、依赖及资源仍遵循其原有许可。[历史 GPLv2 文本](https://github.com/MY-moss/yuwu_chat/blob/d8eaa1f6675b18fa420e2c746ff0f864fefa8460/LICENSE)。
+本项目原创内容采用 [MIT 许可证](LICENSE)。已分发历史版本的既有授权（包括 GPLv2）不受影响；第三方代码、依赖及资源仍遵循其原有许可。[历史 GPLv2 文本](https://github.com/MY-moss/yuwu_chat/blob/d8eaa1f6675b18fa420e2c746ff0f864fefa8460/LICENSE)。
